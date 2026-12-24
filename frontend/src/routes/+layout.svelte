@@ -59,4 +59,4 @@
 <SignInAgainDialog />
 <SudoDialog />
 <UnsavedChangesBar />
-<ModeWatcher disableTransitions={false} />
+<ModeWatcher defaultMode="dark" disableTransitions={false} />
