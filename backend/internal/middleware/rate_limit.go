@@ -61,9 +61,11 @@ func RateLimitPolicies() []RateLimitPolicy {
 		{Name: RateLimitAPI, Rate: 100, Per: time.Second, Burst: 300},
 		{Name: RateLimitSignup, Rate: 2, Per: time.Minute, Burst: 10},
 		{Name: RateLimitUpdateOwnAccount, Rate: 2, Per: time.Minute, Burst: 10},
-		{Name: RateLimitWebauthnLogin, Rate: 1, Per: 5 * time.Second, Burst: 10},
+		// AvWare: behind an ingress that hides visitors' addresses everyone shares these, and one stranger could keep them empty and lock all out
+		// Neither a passkey's signature nor a 12-character code can be guessed at these rates, and AvWare makes no shorter codes
+		{Name: RateLimitWebauthnLogin, Rate: 20, Per: time.Second, Burst: 100},
 		{Name: RateLimitWebauthnReauthenticate, Rate: 1, Per: 10 * time.Second, Burst: 5},
-		{Name: RateLimitOneTimeAccessToken, Rate: 1, Per: 10 * time.Second, Burst: 5},
+		{Name: RateLimitOneTimeAccessToken, Rate: 20, Per: time.Second, Burst: 100},
 		{Name: RateLimitOneTimeAccessEmail, Rate: 2, Per: 10 * time.Minute, Burst: 5},
 		{Name: RateLimitDeviceLoginCreate, Rate: 1, Per: 10 * time.Second, Burst: 5},
 		{Name: RateLimitDeviceLoginExchange, Rate: 1, Per: 2 * time.Second, Burst: 10},
@@ -73,7 +75,7 @@ func RateLimitPolicies() []RateLimitPolicy {
 		{Name: RateLimitVerifyEmail, Rate: 1, Per: 10 * time.Second, Burst: 5},
 		{Name: RateLimitInternal, Rate: 20, Per: time.Second, Burst: 20},
 		{Name: RateLimitAuthorizationRequest, Rate: 10, Per: time.Second, Burst: 100},
-		{Name: RateLimitWebauthnLoginStart, Rate: 1, Per: time.Second, Burst: 20},
+		{Name: RateLimitWebauthnLoginStart, Rate: 20, Per: time.Second, Burst: 100},
 		{Name: RateLimitWebauthnRegister, Rate: 1, Per: 5 * time.Second, Burst: 10},
 		{Name: RateLimitProfilePictureUpload, Rate: 1, Per: time.Second, Burst: 10},
 	}
