@@ -4,8 +4,10 @@
 	import {
 		authPrimaryClass,
 		authQuietClass,
+		goToRedirect,
 		isPasskeyPromptClosed,
-		successHold
+		successHold,
+		takingYouMessage
 	} from '#lib/components/auth/auth-util.ts';
 	import { openConfirmDialog } from '#lib/components/confirm-dialog/index.ts';
 	import SignInWrapper from '#lib/components/login-wrapper.svelte';
@@ -37,6 +39,12 @@
 			dismiss();
 			success = true;
 			await successHold();
+			if (data.redirect) {
+				// This session began with a code, and an app that takes only passkeys would refuse it
+				await webauthnService.logout();
+				await goToRedirect(data.redirect);
+				return;
+			}
 			await goto('/settings/account');
 		} catch (e) {
 			failure = { message: getWebauthnErrorMessage(e), closed: isPasskeyPromptClosed(e) };
@@ -81,7 +89,7 @@
 	<AuthTile {success} error={!!failure} />
 	<AuthHeading title={success ? m.auth_passkey_added() : m.auth_add_a_passkey()}>
 		{#if success}
-			{m.auth_taking_you_to_your_account()}
+			{data.redirect ? takingYouMessage(data.redirect) : m.auth_taking_you_to_your_account()}
 		{:else if failure}
 			{failure.closed ? m.auth_passkey_prompt_closed() : failure.message}
 		{:else}
@@ -93,9 +101,11 @@
 			<Button class={authPrimaryClass} onclick={createPasskeyAndContinue} {isLoading}>
 				{failure ? m.try_again() : m.add_passkey()}
 			</Button>
-			<Button variant="link" class={authQuietClass} onclick={skipForNow} disabled={isLoading}>
-				{m.skip_for_now()}
-			</Button>
+			{#if !data.redirect}
+				<Button variant="link" class={authQuietClass} onclick={skipForNow} disabled={isLoading}>
+					{m.skip_for_now()}
+				</Button>
+			{/if}
 		</div>
 	{/if}
 </SignInWrapper>
