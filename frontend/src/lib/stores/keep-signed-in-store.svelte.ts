@@ -2,7 +2,8 @@ const storageKey = 'keep-signed-in';
 const stored = localStorage.getItem(storageKey);
 
 let current = $state(stored === 'true');
-let decided = $state(stored !== null);
+// AvWare: never asked. Its portal wants the passkey at each sign-in, so staying signed in here would promise nothing.
+let decided = $state(true);
 let finishAsking = $state<() => void>();
 
 // The choice stays with the browser only when the user asks for that, so a shared computer can keep asking everyone who signs in on it
